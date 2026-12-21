@@ -20,10 +20,6 @@ export function clearCaseInfoDOM() {
     applyCaseInfoToDOM({ fullName: '', details: '' });
 }
 
-/**
- * Ad Soyad + Tarih formatında güvenli dosya adı üretir.
- * Örn: "Ahmet Yılmaz" -> "ahmet_yilmaz_2026-12-21.json"
- */
 export function buildCaseFilename(fullName, extension = 'json', suffix = '') {
     const safeName = sanitizeFilenamePart(fullName);
     const today = getToday();
