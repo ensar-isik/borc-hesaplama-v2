@@ -1,8 +1,3 @@
-/**
- * Saf hesaplama motoru (DOM bağımsız).
- * Kademeli faiz ve TBK m. 100 mahsup sırası (önce faiz, sonra anapara) uygular.
- */
-
 export function stepCalc(principal, start, end, type, rateData) {
     if (type === 'faizsiz' || !rateData[type] || principal <= 0) return 0;
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return 0;
@@ -32,7 +27,6 @@ export function applyTBK100Deduction(items, paymentAmount) {
     let paidToInterest = 0;
     let paidToPrincipal = 0;
 
-    // TBK m. 100: Önce birikmiş faizlerden düşülür
     items.forEach(p => {
         if (rem <= 0) return;
         if (p.interest > 0) {
@@ -48,7 +42,6 @@ export function applyTBK100Deduction(items, paymentAmount) {
         }
     });
 
-    // Kalan tutar anaparadan düşülür
     items.forEach(p => {
         if (rem <= 0) return;
         if (p.amount > 0) {
