@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="LU-1lhM4pSTDLKlZqp0ZvLoZuRCq7JuAEBbdwfKG7E8" />
+    <title id="docTitle" data-i18n="docTitle">Borç ve Faiz Hesaplama Robotu</title>
+
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Borç ve Faiz Hesaplama Robotu">
+    <meta property="og:description" content="Yasal ve avans faizli borçları dinamik olarak hesaplar. Ara ödemeleri otomatik mahsup eder. PDF/Excel raporu alır.">
+    <meta property="og:url" content="https://ensar-i.github.io/Borc-Hesaplama/">
+    <meta property="og:site_name" content="Borç ve Faiz Hesaplama Robotu">
+
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.8/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>➕</text></svg>">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<a href="https://ensar-isik.github.io/smm-hesaplama/" class="capraz-link no-print" id="lnkSmm" data-i18n="lnkSmm">SMM Hesaplama Robotu ➔</a>
+
+<div class="container">
+    <div class="top-controls">
+        <button type="button" class="btn-toggle" id="btnLang">🌐 Language: EN</button>
+        <button type="button" class="btn-toggle" id="btnFmt">⚙️ Format: tr-TR</button>
+    </div>
+
+    <h2 id="txtMainTitle" data-i18n="mainTitle">⚖️ Borç Hesaplama</h2>
+
+    <div class="case-panel">
+        <div class="case-header">
+            <strong class="case-title" id="txtCaseTitle" data-i18n="caseTitle">📁 Kişi ve Dosya Bilgileri</strong>
+            <div class="case-actions">
+                <button type="button" class="btn btn-sm btn-save" id="btnCaseSave" data-i18n="btnCaseSave">💾 Kişi Dosyası Kaydet (JSON)</button>
+                <button type="button" class="btn btn-sm btn-load" id="btnCaseLoad" data-i18n="btnCaseLoad">📂 Kişi Dosyası Yükle</button>
+            </div>
+        </div>
+        <div class="case-rows">
+            <div class="case-row">
+                <label for="caseFullName" id="lblCaseName" data-i18n="lblCaseName">Ad Soyad</label>
+                <input type="text" id="caseFullName" data-i18n-placeholder="phCaseName" placeholder="Örn: Ahmet Yılmaz">
+            </div>
+            <div class="case-row">
+                <label for="caseDetails" id="lblCaseDetails" data-i18n="lblCaseDetails">Dosya Bilgileri</label>
+                <input type="text" id="caseDetails" data-i18n-placeholder="phCaseDetails" placeholder="Örn: Bursa 5. İcra Dairesi 2025/1420 E.">
+            </div>
+        </div>
+        <small class="info-text" id="txtCaseInfoNote" data-i18n="caseInfoNote">* Dosya kaydedildiğinde 'ad_soyad_tarih.json' adıyla indirilir ve geri yüklendiğinde tüm hesap ve taksit bilgileriyle birlikte açılır.</small>
+    </div>
+
+    <div class="lab-panel">
+        <strong class="lab-title" id="txtLabTitle" data-i18n="labTitle">🧪 Serbest Faiz Hesaplama</strong>
+        <div class="lab-grid">
+            <div>
+                <label class="lab-label" id="lblLabPrincipal" data-i18n="lblPrincipal">Anapara</label>
+                <input type="text" id="labPrincipal" class="num-input" placeholder="0,00">
+            </div>
+            <div>
+                <label class="lab-label" id="lblLabType" data-i18n="lblType">Faiz Türü</label>
+                <select id="labType"></select>
+            </div>
+            <div>
+                <label class="lab-label" id="lblLabStart" data-i18n="lblStart">Başlangıç</label>
+                <input type="date" id="labStart">
+            </div>
+            <div>
+                <label class="lab-label" id="lblLabEnd" data-i18n="lblEnd">Bitiş</label>
+                <input type="date" id="labEnd">
+            </div>
+            <div>
+                <label class="lab-label" id="lblLabResult" data-i18n="lblResult">Hesaplanan Faiz</label>
+                <input type="text" id="labResult" class="num-input lab-result-input" readonly placeholder="0,00">
+            </div>
+            <button type="button" class="btn btn-lab-add" id="btnLabAdd" data-i18n="btnLabAdd">🚀 Alacak Kalemine Ekle</button>
+        </div>
+        <small class="info-text" id="txtLabInfo" data-i18n="labInfo">* Sadece anaparaya göre seçilen faiz türünde hesap yapar. "İşlemiş Faiz" olarak hesaba eklemek için "Alacak Kalemine Ekle" butonuna tıklayın.</small>
+    </div>
+
+    <h3 id="txtSec1Title" data-i18n="sec1Title">1. Alacak Kalemleri</h3>
+    <table id="principalTable">
+        <thead>
+            <tr>
+                <th width="30%" id="thName" data-i18n="thName">Kalem Adı</th>
+                <th width="20%" id="thAmount" class="text-right">Anapara (TL)</th>
+                <th width="25%" id="thType" data-i18n="thType">Faiz Türü</th>
+                <th width="20%" id="thStart" data-i18n="thStart">Başlangıç Tarihi</th>
+                <th width="5%" id="thDelete" data-i18n="thDelete">Sil</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div class="btn-group-wrap">
+        <button type="button" class="btn btn-add" id="btnAdd1" data-i18n="btnMainClaim" data-i18n-prefix="➕ ">➕ Asıl Alacak</button>
+        <button type="button" class="btn btn-add" id="btnAdd2" data-i18n="btnAttFee" data-i18n-prefix="➕ ">➕ Vekalet Ücreti</button>
+        <button type="button" class="btn btn-add" id="btnAdd3" data-i18n="btnCourtExp" data-i18n-prefix="➕ ">➕ Yargılama Gideri</button>
+        <button type="button" class="btn btn-add btn-warning" id="btnAdd4" data-i18n="btnManual" data-i18n-prefix="➕ ">➕ Manuel Kalem</button>
+    </div>
+    <small class="info-text" id="txtSec1Info" data-i18n="sec1Info">* "Alacak Kalemleri" ekleyebilirsiniz. "Manuel Kalem" ile kendi alacak türünüzü ekleyebilirsiniz.</small>
+
+    <h3 class="section-title-spaced" id="txtSec2Title" data-i18n="sec2Title">2. Tahsilat / Ara Ödemeler</h3>
+    <table id="paymentTable">
+        <thead>
+            <tr>
+                <th width="25%" id="thPayDate" data-i18n="thPayDate">Ödeme Tarihi</th>
+                <th width="25%" id="thPayAmount" class="text-right">Ödeme Tutarı (TL)</th>
+                <th width="40%" id="thPayDesc" data-i18n="thPayDesc">Açıklama</th>
+                <th width="10%" id="thPayDelete" data-i18n="thDelete">Sil</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <button type="button" class="btn btn-add" id="btnAddPayment" data-i18n="btnAddPayment">➕ Ödeme Ekle</button>
+    <small class="info-text" id="txtSec2Info" data-i18n="sec2Info">* Ara ödemeler varsa ekleyebilirsiniz. Ara ödemeler, TBK m. 100'e göre (Önce birikmiş faizler, sonra anapara) hesaplanacaktır.</small>
+
+    <div class="calc-row">
+        <div class="date-grid">
+            <div>
+                <label><b id="lblCalcDate1" data-i18n="calcDate1">1. Hesap Tarihi:</b></label>
+                <input type="date" id="endDate1">
+            </div>
+            <div>
+                <label><b id="lblCalcDate2" data-i18n="calcDate2">2. Hesap Tarihi:</b></label>
+                <input type="date" id="endDate2">
+            </div>
+        </div>
+
+        <div class="calc-action-area">
+            <button type="button" class="btn btn-calc" id="btnCalc" data-i18n="btnCalc">⚙️ HESAPLAMALARI GÜNCELLE</button>
+            <button type="button" class="btn btn-clear" id="btnClear" data-i18n="btnClear">🗑️ TEMİZLE</button>
+        </div>
+        <small class="info-text" id="txtCalcRowInfo" data-i18n="calcRowInfo">* Verileriniz tarayıcı hafızasına güvenli biçimde anlık kaydedilir. İki farklı tarih durumu için eşzamanlı ekstre alabilirsiniz.</small>
+    </div>
+
+    <div class="results-container">
+        <div id="result1" class="result-box"></div>
+        <div id="result2" class="result-box"></div>
+    </div>
+
+    <div class="installment-panel">
+        <h3 class="installment-title" id="txtSec3Title" data-i18n="sec3Title">3. Dinamik Taksit Hesaplama</h3>
+        <div class="installment-grid">
+            <div>
+                <label class="lab-label" for="instMode" id="lblInstMode" data-i18n="lblInstMode">Taksit Yöntemi</label>
+                <select id="instMode">
+                    <option value="byCount" id="optInstByCount" data-i18n="optInstByCount">Taksit Sayısına Göre (Eşit Taksit)</option>
+                    <option value="byAmount" id="optInstByAmount" data-i18n="optInstByAmount">Taksit Tutarına Göre (Borç Bitene Kadar)</option>
+                </select>
+            </div>
+            <div>
+                <label class="lab-label" for="instFirstDate" id="lblInstFirstDate" data-i18n="lblInstFirstDate">İlk Taksit Tarihi</label>
+                <input type="date" id="instFirstDate">
+            </div>
+            <div id="instCountWrap">
+                <label class="lab-label" for="instCount" id="lblInstCount" data-i18n="lblInstCount">Taksit Sayısı</label>
+                <input type="number" id="instCount" class="num-input" min="1" max="360" value="6">
+            </div>
+            <div id="instAmountWrap" class="hidden">
+                <label class="lab-label" for="instAmount" id="lblInstAmount" data-i18n="lblInstAmount">Aylık Taksit Tutarı</label>
+                <input type="text" id="instAmount" class="num-input" placeholder="0,00">
+            </div>
+            <button type="button" class="btn btn-teal" id="btnCalcInst" data-i18n="btnCalcInst">📅 Taksit Planı Oluştur</button>
+            <button type="button" class="btn btn-muted" id="btnClearInst" data-i18n="btnClearInst">✖ Planı Temizle</button>
+        </div>
+        <small class="info-text" id="txtInstInfo" data-i18n="instInfo">* Alacak kalemleri ve varsa ara ödemeler üzerinden dinamik taksit hesaplanır.</small>
+        <div id="installmentResult" class="installment-result"></div>
+    </div>
+
+    <div class="export-actions">
+        <button type="button" class="btn btn-pdf" id="btnPdf" data-i18n="btnPdf">📄 PDF Kaydet</button>
+        <button type="button" class="btn btn-excel" id="btnExcel" data-i18n="btnExcel">📊 Excel Kaydet</button>
+        <button type="button" class="btn btn-save" id="btnSave" data-i18n="btnSave">💾 Kişi Dosyası Kaydet</button>
+        <input type="file" id="fileInput" accept=".json">
+        <button type="button" class="btn btn-load" id="btnLoad" data-i18n="btnLoad">📂 Kişi Dosyası Yükle</button>
+    </div>
+
+    <hr class="section-divider">
+
+    <h3 class="settings-title" id="txtSettingsTitle" data-i18n="settingsTitle">⚙️ Faiz Veri Seti Ayarları</h3>
+    <div class="settings-btns" id="settingsContainer"></div>
+
+    <div class="new-type-area">
+        <input type="text" id="newInterestName" class="new-rate-input" data-i18n-placeholder="phNewRate" placeholder="Yeni Faiz Adı (Örn: REESKONT)">
+        <button type="button" class="btn btn-blue" id="btnNewRate" data-i18n="btnNewRate">➕ Yeni Faiz Türü Tanımla</button>
+        <small class="info-text" id="txtNewRateInfo" data-i18n="newRateInfo">* Yeni bir faiz türü ismi girin ve açılan pencereden tarih ve oranları ekleyin.</small>
+    </div>
+    <small class="info-text info-text-center" id="txtNote1"></small>
+    <small class="info-text info-text-center" id="txtNote2" data-i18n="note2">Uyarı: Bu hesaplama robotu bilgilendirme amaçlıdır. Sonuçların doğruluğunu garanti etmez.</small>
+</div>
+
+<div id="overlay" class="overlay"></div>
+<div id="modal" class="modal">
+    <h3 id="modalTitle" data-i18n="modalTitle">Oran Düzenle</h3>
+    <div class="modal-scroll">
+        <table id="modalTable"></table>
+    </div>
+    <div class="modal-actions">
+        <button type="button" class="btn btn-add" id="btnAddPeriod" style="flex:1" data-i18n="btnAddPeriod">➕ Yeni Dönem Ekle</button>
+    </div>
+    <button type="button" class="btn btn-modal-close" id="btnCloseModal" data-i18n="btnCloseModal">✅ Kapat ve Uygula</button>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
