@@ -76,10 +76,6 @@ export function clearLocalStorage() {
     localStorage.removeItem(STORAGE_KEY);
 }
 
-/**
- * Resmi faiz oranları (rates.json) güncellendiğinde eski localStorage/yedek verisinin
- * yeni resmi oranları ezmesini engeller; kullanıcının kendi eklediği özel oranları korur.
- */
 export function mergeSavedRates(officialRates, officialVersion, savedState) {
     const merged = cloneDeep(officialRates);
     if (!savedState || !savedState.rateData) {
