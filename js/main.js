@@ -128,7 +128,6 @@ function calculate() {
     renderResult(res1, d1, 'result1');
     renderResult(res2, d2, 'result2');
 
-    // Aktif bir taksit planı varsa alacak/ödeme değişikliğinde anlık güncelle
     if (state.lastInstallmentPlan) {
         calculateInstallments({ silent: true });
     }
