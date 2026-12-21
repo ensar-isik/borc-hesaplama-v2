@@ -75,10 +75,6 @@ function estimateMonthlyInterest(items, atDate, rateData) {
     return est;
 }
 
-/**
- * Verilen tarih dizisi ve taksit tutarı ile TBK m. 100 dinamik simülasyonu çalıştırır.
- * closeLast=true olduğunda son taksit kalan borcun tamamına eşitlenerek borcu 0,00 yapar.
- */
 function runScheduleForDates(rawItems, rawPayments, isoDates, paymentAmount, rateData, locale, closeLast = false) {
     const items = cloneItems(rawItems);
     const payments = cloneSortedPayments(rawPayments);
@@ -91,7 +87,6 @@ function runScheduleForDates(rawItems, rawPayments, isoDates, paymentAmount, rat
         const instDate = new Date(isoDates[i]);
         let accruedThisPeriod = 0;
 
-        // Bu taksit tarihine kadar olan mevcut ara ödemeleri kronolojik olarak işle
         while (payIdx < payments.length && payments[payIdx].date <= instDate) {
             const pay = payments[payIdx];
             accruedThisPeriod += accrueToDate(items, pay.date, rateData);
@@ -99,7 +94,6 @@ function runScheduleForDates(rawItems, rawPayments, isoDates, paymentAmount, rat
             payIdx++;
         }
 
-        // Taksit tarihine kadar kalan anaparalara dinamik faiz işlet
         accruedThisPeriod += accrueToDate(items, instDate, rateData);
 
         const before = getTotals(items);
@@ -144,9 +138,6 @@ function runScheduleForDates(rawItems, rawPayments, isoDates, paymentAmount, rat
     };
 }
 
-/**
- * Mod 1: Taksit sayısına göre (N eşit taksit, dinamik faiz + TBK m.100)
- */
 export function calculateInstallmentsByCount({
     rawItems,
     rawPayments,
@@ -172,13 +163,11 @@ export function calculateInstallmentsByCount({
         isoDates.push(addMonthsKeepDay(firstDateStr, k));
     }
 
-    // Üst sınır: Hiç taksit ödenmeden son taksit tarihine kadar biriken borç
     const zeroSim = runScheduleForDates(rawItems, rawPayments, isoDates, 0, rateData, locale, false);
     if (zeroSim.remainingTotal <= EPSILON) {
         return { status: 'alreadyPaid', rows: [] };
     }
 
-    // Tek taksit isteniyorsa doğrudan son tarihteki toplam borç ödenir
     if (n === 1) {
         const single = runScheduleForDates(rawItems, rawPayments, isoDates, zeroSim.remainingTotal, rateData, locale, true);
         return buildSuccessResult('byCount', single.rows, single.rows[0]?.paid || 0, single.hasFutureExistingPayments);
@@ -197,7 +186,6 @@ export function calculateInstallmentsByCount({
         }
     }
 
-    // Kuruş yuvarlaması: erken kapanma olursa taban yuvarlamasına düşerek tam N taksit koru
     let baseInstallment = Math.round(high * 100) / 100;
     let finalSim = runScheduleForDates(rawItems, rawPayments, isoDates, baseInstallment, rateData, locale, true);
 
@@ -212,9 +200,6 @@ export function calculateInstallmentsByCount({
     return buildSuccessResult('byCount', finalSim.rows, baseInstallment, finalSim.hasFutureExistingPayments);
 }
 
-/**
- * Mod 2: Sabit taksit tutarına göre (borç bitene kadar dinamik faiz + TBK m.100)
- */
 export function calculateInstallmentsByAmount({
     rawItems,
     rawPayments,
@@ -266,7 +251,6 @@ export function calculateInstallmentsByAmount({
             break;
         }
 
-        // 2. taksitten itibaren (ve gelecekte daha düşük oran kalmadıysa) aylık faiz >= taksit kontrolü
         if (k >= 1 && instDate.getTime() >= latestRateTs && payIdx >= payments.length) {
             if (accruedThisPeriod >= payAmt - 1e-6) {
                 nonShrinkingStreak++;
