@@ -55,7 +55,6 @@ h2 {
     background: #d0d0d0;
 }
 
-/* Kişi ve Dosya Bilgileri Paneli */
 .case-panel {
     background: #f4f8fb;
     border: 2px solid var(--primary);
@@ -352,7 +351,6 @@ input, select {
     align-items: end;
 }
 
-/* Taksit Hesaplama Paneli */
 .installment-panel {
     background: #eefaf6;
     border: 2px solid var(--teal);
