@@ -14,8 +14,8 @@ export function applyLanguageToUI() {
     });
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    el.placeholder = t(key);
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(key);
     });
 
     const note1El = document.getElementById('txtNote1');
@@ -35,6 +35,13 @@ export function applyLanguageToUI() {
     document.querySelectorAll('.payDesc').forEach(el => {
         el.placeholder = t('phPayDesc');
     });
+}
+
+export function getRateLabel(key) {
+    if (key === 'faizsiz') return t('noInterest');
+    const labels = state.i18n[state.currentLang]?.rateLabels || {};
+    if (labels[key]) return labels[key];
+    return key.toLocaleUpperCase(state.currentLang === 'tr' ? 'tr-TR' : 'en-US');
 }
 
 export function reformatAllInputs(previousFormat, newFormat) {
@@ -125,7 +132,7 @@ export function updateInterestSelectors({ onEditRate, onDeleteRate } = {}) {
     Object.keys(state.rateData).forEach(key => {
         const opt = document.createElement('option');
         opt.value = key;
-        opt.innerText = key.toUpperCase();
+        opt.innerText = getRateLabel(key);
         labSelect.appendChild(opt);
 
         const isOfficial = officialSet.has(key);
@@ -135,7 +142,7 @@ export function updateInterestSelectors({ onEditRate, onDeleteRate } = {}) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `btn btn-rate-edit ${isOfficial ? '' : 'has-delete'}`;
-        btn.innerText = key.toUpperCase();
+        btn.innerText = getRateLabel(key);
         btn.addEventListener('click', () => onEditRate && onEditRate(key));
         btnGroup.appendChild(btn);
 
@@ -146,7 +153,7 @@ export function updateInterestSelectors({ onEditRate, onDeleteRate } = {}) {
             delBtn.innerHTML = '✖';
             delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (confirm(`${key.toUpperCase()} ${t('delRateConfirm')}`)) {
+                if (confirm(`${getRateLabel(key)} ${t('delRateConfirm')}`)) {
                     onDeleteRate && onDeleteRate(key);
                 }
             });
@@ -165,7 +172,7 @@ export function updateInterestSelectors({ onEditRate, onDeleteRate } = {}) {
         Object.keys(state.rateData).forEach(k => {
             const opt = document.createElement('option');
             opt.value = k;
-            opt.innerText = k.toUpperCase();
+            opt.innerText = getRateLabel(k);
             select.appendChild(opt);
         });
 
@@ -212,7 +219,7 @@ export function renderResult(result, endDate, targetId) {
             <tr>
                 <td>${escapeHTML(p.name)}</td>
                 <td class="text-right font-mono">${fmt(p.amount)}</td>
-                <td>${escapeHTML(p.type.toUpperCase())}</td>
+                <td>${escapeHTML(getRateLabel(p.type))}</td>
                 <td class="text-right font-mono"><b>${fmt(p.amount + p.interest)}</b></td>
             </tr>
         `;
