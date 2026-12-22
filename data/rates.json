@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-17",
+  "version": "2027-01-01,
   "notes": {
     "tr": "Bilgi: Avans Faizi 17.12.2026 tarihinden itibaren %37,75 olarak güncellenmiştir. Yasal Faiz (Adi- Kanuni Faiz) oranı 31.07.2026 tarihinden itibaren %31 olarak güncellenmiştir. 01.01.2027 tarihinden itibaren ise %29,40 olarak uygulanacaktır.",
-    "en": "Info: Advance Interest Rate is set to 37,75% starting from December 17, 2026. Legal Interest Rate is set to 31% starting from July 31, 2026. And it will be applied set to 29,40% starting from Jan 1, 2027"
+    "en": "Info: Advance Interest Rate is set to 37.75% starting from December 17, 2026. Legal Interest Rate is set to 31% starting from July 31, 2026, and will be applied at 29.40% starting from Jan 1, 2027."
   },
   "rates": {
     "yasal": [
