@@ -107,7 +107,11 @@
     "noInterest": "FAİZSİZ",
     "phClaimName": "Örn: Kıdem Tazminatı",
     "phPayDesc": "Örn: Maaş Haczi Tahsilatı",
-    "defaultPayDesc": "Ara Ödeme"
+    "defaultPayDesc": "Ara Ödeme",
+    "rateLabels": {
+      "yasal": "YASAL",
+      "avans": "AVANS"
+    }
   },
   "en": {
     "docTitle": "Debt and Interest Calculation Robot",
@@ -151,7 +155,7 @@
     "btnCalc": "⚙️ RECALCULATE",
     "btnClear": "🗑️ CLEAR ALL",
     "calcRowInfo": "* Your data is securely saved in browser memory. You can get statements for two different date scenarios.",
-    "sec3Title": "3. Dynamic Installment Plan",
+    "sec3Title": "3. Forward Dynamic Installment Plan (TBK Art. 100)",
     "instInfo": "* Independent from the 1st/2nd calculation dates; accrues dynamic interest up to each installment date and deducts interest first, then principal.",
     "lblInstMode": "Installment Mode",
     "optInstByCount": "By Installment Count (Equal Payments)",
@@ -217,6 +221,10 @@
     "noInterest": "NO INTEREST",
     "phClaimName": "e.g. Severance Pay",
     "phPayDesc": "e.g. Partial Collection",
-    "defaultPayDesc": "Partial Payment"
+    "defaultPayDesc": "Partial Payment",
+    "rateLabels": {
+      "yasal": "LEGAL",
+      "avans": "ADVANCE"
+    }
   }
 }
